@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # 1. VISION API SERVER (Sử dụng GPU)
+  vision-api:
+    # Build image từ Dockerfile.api (Bản GPU)
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: vision_api_server
+    ports:
+      - "8001:8001"
+    volumes:
+      # Mount thư mục để truy cập mô hình và lưu file trạng thái
+      - ./Mobinetltsm:/app
+    # Kích hoạt quyền truy cập GPU bằng runtime nvidia
+    # Yêu cầu NVIDIA Container Toolkit phải được cài đặt trên host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all # Sử dụng tất cả các GPU
+              capabilities: [gpu]
+
+  # 2. CAMERA AGENT 1 (Agent client cho bể 1)
+  cam-agent-tank1:
+    # Sử dụng cùng image client nhẹ
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: cam_agent_tank1
+    volumes:
+      - ./Mobinetltsm:/app
+    # Đảm bảo Agent 1 khởi động sau API
+    depends_on:
+      - vision-api
+    # Bỏ network_mode: host. API_URL đã được đổi thành http://vision-api:8001
+    command: python camagenttank1.py
+
+  # 3. CAMERA AGENT 2 (Agent client cho bể 2)
+  cam-agent-tank2:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: cam_agent_tank2
+    volumes:
+      - ./Mobinetltsm:/app
+    depends_on:
+      - vision-api
+    # Bỏ network_mode: host. API_URL đã được đổi thành http://vision-api:8001
+    command: python camagenttank2.py
+
+  # 4. HTTP SENDER (Gửi dữ liệu trạng thái lên ThingsBoard)
+  http-sender:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: http_sender
+    volumes:
+      - ./Mobinetltsm:/app
+    # Bỏ network_mode: host.
+    command: python sendhttp.py

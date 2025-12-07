@@ -1,0 +1,22 @@
+# Dockerfile.client (Dành cho Camera Agents)
+
+FROM python:3.10-slim
+
+# Cài đặt FFMPEG và các phụ thuộc OpenCV
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libsm6 \
+    libxext6 && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements.txt và cài đặt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy tất cả các file mã nguồn
+COPY . /app
+
+CMD ["echo", "Client ready."]

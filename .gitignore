@@ -1,0 +1,119 @@
+# ============================================================================
+# .gitignore cho Mobinet AI Project
+# ============================================================================
+
+# ==================== Python ====================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+mobinet_env/
+
+# ==================== Logs & Data ====================
+# Log files
+*.log
+logs/
+*.csv
+
+# JSON status files (chứa dữ liệu runtime)
+live_behavior_status*.json
+
+# Temporary files
+temp_*.mp4
+temp_*.avi
+
+# ==================== Machine Learning ====================
+# Model files (QUAN TRỌNG: Bỏ comment nếu KHÔNG muốn push model lên Git)
+# fish_feeding_cnnlstm_best.keras
+*.h5
+*.onnx
+*.pb
+
+# TensorFlow cache
+.keras/
+__pycache__/
+
+# Checkpoints
+checkpoints/
+*.ckpt
+
+# ==================== Uploads ====================
+uploads/
+*.mp4
+*.avi
+*.mov
+
+# ==================== Raw Data ====================
+raw_data/
+data/
+dataset/
+*.zip
+*.tar.gz
+
+# ==================== IDE / Editors ====================
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# Vim
+*.swp
+*.swo
+*~
+
+# ==================== OS ====================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.directory
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ==================== Docker ====================
+# Docker volumes (nếu có)
+# docker-compose override files (local development)
+docker-compose.override.yml
+
+# ==================== Environment Variables ====================
+.env
+.env.local
+.env.*.local
+*.env
+
+# ==================== Backups ====================
+*.backup
+*.bak
+*.old
+
+# ==================== Misc ====================
+# Pytest
+.pytest_cache/
+.coverage
+
+# MyPy
+.mypy_cache/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/

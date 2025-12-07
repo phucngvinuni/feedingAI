@@ -1,0 +1,33 @@
+# Dockerfile.api (Dành cho Vision API, đã bật GPU)
+
+# Sử dụng image chính thức của TensorFlow, đã bao gồm CUDA và cuDNN
+FROM tensorflow/tensorflow:2.16.1-gpu
+
+# Cài đặt FFMPEG và các phụ thuộc cần thiết cho OpenCV
+# FFMPEG là quan trọng để xử lý video
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libsm6 \
+    libxext6 && \
+    rm -rf /var/lib/apt/lists/*
+
+# Thiết lập thư mục làm việc trong container
+WORKDIR /app
+
+# Copy requirements.txt và cài đặt các dependencies Python
+COPY requirements.txt .
+# Lưu ý: pip install trong môi trường TF GPU thường ổn định hơn
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy tất cả các file mã nguồn và mô hình
+COPY . /app
+
+# Tạo thư mục tạm để API lưu file video gửi lên
+RUN mkdir -p /app/uploads
+
+# Expose cổng mà Flask chạy
+EXPOSE 8001
+
+# Lệnh khởi động Vision API
+CMD ["python", "vision_api.py"]

@@ -1,0 +1,157 @@
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                     ┃
+┃  🐟 MOBINET AI - CÀI ĐẶT SIÊU ĐƠN GIẢN             ┃
+┃                                                     ┃
+┃  ⚡ CHỈ 1 LỆNH - TỰ ĐỘNG 100%                       ┃
+┃                                                     ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+
+═══════════════════════════════════════════════════════
+📋 CHUẨN BỊ (5 phút):
+═══════════════════════════════════════════════════════
+
+1. Máy tính với GPU NVIDIA (GTX 1060+)
+2. Ubuntu 20.04 hoặc 22.04
+3. Internet ổn định
+4. File model: fish_feeding_cnnlstm_best.keras
+
+
+═══════════════════════════════════════════════════════
+🚀 CÀI ĐẶT (15-20 phút):
+═══════════════════════════════════════════════════════
+
+Bước 1: Vào thư mục code
+────────────────────────────────────────────────────────
+$ cd /home/student/feedingAI
+
+
+Bước 2: Chạy script cài đặt
+────────────────────────────────────────────────────────
+$ sudo ./install_and_run.sh
+
+
+Xong! Hệ thống sẽ tự động:
+  ✅ Kiểm tra GPU
+  ✅ Cài NVIDIA Driver
+  ✅ Cài Docker
+  ✅ Cài NVIDIA Container Toolkit
+  ✅ Build images
+  ✅ Khởi động hệ thống
+
+
+═══════════════════════════════════════════════════════
+✅ KIỂM TRA (2 phút):
+═══════════════════════════════════════════════════════
+
+Xem containers đang chạy:
+────────────────────────────────────────────────────────
+$ docker-compose ps
+
+Kết quả mong đợi: 4 containers (vision-api, cam-agent-tank1, 
+cam-agent-tank2, http-sender)
+
+
+Kiểm tra API:
+────────────────────────────────────────────────────────
+$ curl http://localhost:8001/health
+
+Kết quả mong đợi: {"status":"healthy","gpu_available":true}
+
+
+Xem logs:
+────────────────────────────────────────────────────────
+$ docker-compose logs -f
+
+
+═══════════════════════════════════════════════════════
+📊 XEM KẾT QUẢ:
+═══════════════════════════════════════════════════════
+
+Trạng thái real-time bể 1:
+────────────────────────────────────────────────────────
+$ cat live_behavior_status_tank1.json
+
+
+Dữ liệu dự đoán:
+────────────────────────────────────────────────────────
+$ tail -f prediction_data_tank1.csv
+
+
+Giám sát GPU:
+────────────────────────────────────────────────────────
+$ watch -n 1 nvidia-smi
+
+
+═══════════════════════════════════════════════════════
+🔄 QUẢN LÝ:
+═══════════════════════════════════════════════════════
+
+Dừng hệ thống:
+$ docker-compose down
+
+Khởi động lại:
+$ docker-compose up -d
+
+Xem logs:
+$ docker-compose logs -f vision-api
+
+Khởi động lại một service:
+$ docker-compose restart vision-api
+
+
+═══════════════════════════════════════════════════════
+❓ XỬ LÝ SỰ CỐ:
+═══════════════════════════════════════════════════════
+
+Script yêu cầu khởi động lại máy:
+────────────────────────────────────────────────────────
+$ sudo reboot
+# Sau đó chạy lại: sudo ./install_and_run.sh
+
+
+GPU không hoạt động:
+────────────────────────────────────────────────────────
+$ nvidia-smi
+# Nếu lỗi, chạy lại: sudo ./install_and_run.sh
+
+
+Port 8001 bị chiếm:
+────────────────────────────────────────────────────────
+$ sudo lsof -i :8001
+$ sudo kill -9 <PID>
+$ docker-compose up -d
+
+
+Không kết nối camera:
+────────────────────────────────────────────────────────
+$ ping stream.icclab.site
+# Kiểm tra URL trong camagenttank1.py
+
+
+═══════════════════════════════════════════════════════
+📞 TRỢ GIÚP:
+═══════════════════════════════════════════════════════
+
+Đọc hướng dẫn chi tiết:
+$ cat QUICK_INSTALL.md
+
+Hoặc xem tài liệu đầy đủ:
+$ cat DEPLOYMENT_GUIDE.md
+
+
+═══════════════════════════════════════════════════════
+
+✨ VẬY LÀ XONG!
+
+🎯 Từ giờ chỉ cần:
+   • Khởi động: docker-compose up -d
+   • Xem logs: docker-compose logs -f
+   • Dừng: docker-compose down
+
+🎉 Hệ thống AI đang phát hiện hành vi cá 24/7!
+
+═══════════════════════════════════════════════════════
+
+📅 Version 2.0 - Simplified for End Users
+👥 AI Team - December 7, 2025
