@@ -1,21 +1,35 @@
-# behavior_to_http.py (ĐÃ CẬP NHẬT)
+# behavior_to_http.py (ĐÃ CẬP NHẬT - SỬ DỤNG ENV VARS)
 import requests
 import json
 import time
 import os
 
-# --- CẤU HÌNH ---
-THINGSBOARD_HOST = 'smartaqua.icclab.site'
-SEND_INTERVAL = 2
+# --- CẤU HÌNH TỪ ENVIRONMENT VARIABLES ---
+THINGSBOARD_HOST = os.getenv("THINGSBOARD_HOST", "smartaqua.icclab.site")
+SEND_INTERVAL = int(os.getenv("SEND_INTERVAL", "2"))
+NUM_TANKS = int(os.getenv("NUM_TANKS", "1"))
 
-# === THAY ĐỔI 1: Cấu hình cho nhiều bể ===
-TANKS_CONFIG = [
-    {
-        "id": "AIBOX_Simu",
-        "token": "gq59JtrOlEfKl3dgyHIQ", # <-- THAY TOKEN BỂ 1
-        "status_file": "live_behavior_status_tank.json"
-    }
-]
+# === ĐỌC CẤU HÌNH CHO NHIỀU BỂ TỪ ENV VARS ===
+def load_tanks_config():
+    """Tạo cấu hình cho các bể từ environment variables"""
+    tanks = []
+    for i in range(1, NUM_TANKS + 1):
+        tank_id = os.getenv(f"TANK{i}_ID", f"tank{i}")
+        device_token = os.getenv(f"DEVICE_TOKEN_TANK{i}", "")
+        status_file = os.getenv(f"TANK{i}_STATUS_FILE", f"live_behavior_status_tank{i}.json")
+        
+        if device_token:  # Chỉ thêm nếu có token
+            tanks.append({
+                "id": tank_id,
+                "token": device_token,
+                "status_file": status_file
+            })
+        else:
+            print(f"[WARNING] Bỏ qua Tank {i} - Không có DEVICE_TOKEN_TANK{i}")
+    
+    return tanks
+
+TANKS_CONFIG = load_tanks_config()
 
 STATE_MAP = {'none_low': 0, 'weak': 1, 'strong': 2, 'no_fish': -1}
 

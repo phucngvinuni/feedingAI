@@ -1,0 +1,68 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║  ⚡ MOBINET AI - QUICK START (3 PHÚT)                       ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+📦 Giải nén package → 📝 Sửa config → 🚀 Chạy
+
+══════════════════════════════════════════════════════════════
+
+BƯỚC 1: TẠO FILE CONFIG (1 phút)
+──────────────────────────────────────────────────────────────
+$ cp .env.example .env
+$ nano .env
+
+Sửa 4 dòng quan trọng:
+┌────────────────────────────────────────────────────────────┐
+│ TANK1_RTSP_URL=rtsp://192.168.1.100:554/stream1          │
+│ TANK2_RTSP_URL=rtsp://192.168.1.101:554/stream1          │
+│ DEVICE_TOKEN_TANK1=abc123xyz...                           │
+│ DEVICE_TOKEN_TANK2=def456uvw...                           │
+└────────────────────────────────────────────────────────────┘
+
+Lưu file (Ctrl+O, Enter, Ctrl+X)
+
+══════════════════════════════════════════════════════════════
+
+BƯỚC 2: CÀI DOCKER (Nếu chưa có - 10 phút)
+──────────────────────────────────────────────────────────────
+$ curl -fsSL https://get.docker.com | sudo sh
+$ sudo apt-get install -y nvidia-container-toolkit
+$ sudo nvidia-ctk runtime configure --runtime=docker
+$ sudo systemctl restart docker
+
+══════════════════════════════════════════════════════════════
+
+BƯỚC 3: CHẠY HỆ THỐNG (2 phút)
+──────────────────────────────────────────────────────────────
+$ docker-compose -f docker-compose.ghcr.yml pull
+$ docker-compose -f docker-compose.ghcr.yml up -d
+
+✅ DONE! Hệ thống đã chạy!
+
+══════════════════════════════════════════════════════════════
+
+🔍 KIỂM TRA:
+──────────────────────────────────────────────────────────────
+$ docker-compose -f docker-compose.ghcr.yml ps
+$ curl http://localhost:8001/health
+$ docker-compose -f docker-compose.ghcr.yml logs -f
+
+══════════════════════════════════════════════════════════════
+
+📚 TÀI LIỆU CHI TIẾT:
+
+• INSTALL_CUSTOMER.md  → Hướng dẫn cài đặt đầy đủ
+• CONFIG_GUIDE.md      → Hướng dẫn cấu hình chi tiết
+• README.txt           → Tổng quan package
+
+══════════════════════════════════════════════════════════════
+
+🎯 CẤU HÌNH THÊM BỂ:
+
+Nếu có 3, 4, 5 bể... xem: CONFIG_GUIDE.md (mục "Thêm bể mới")
+
+══════════════════════════════════════════════════════════════
+
+Mobinet AI Team - v3.0

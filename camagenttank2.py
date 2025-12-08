@@ -13,12 +13,12 @@ import json   # <--- THÊM import
 # ==============================================================================
 # === CẤU HÌNH CHO TỪNG BỂ ===
 # ==============================================================================
-TANK_ID = "tank2"  
-RTSP_URL = "rtsp://10.7.0.3:8554/camtop2"
+TANK_ID = os.getenv("TANK_ID", "tank2")
+RTSP_URL = os.getenv("RTSP_URL", "rtsp://10.7.0.3:8554/camtop2")
 # ==============================================================================
 
 # --- CẤU HÌNH CHUNG ---
-API_URL = "http://127.0.0.1:8001/predict_behavior" # Đã đổi thành localhost/IP host
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8001/predict_behavior")
 FPS_TO_CAPTURE = 10
 CLIP_DURATION = 2
 RECORD_FRAMES_COUNT = FPS_TO_CAPTURE * CLIP_DURATION

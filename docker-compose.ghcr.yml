@@ -1,0 +1,146 @@
+version: '3.8'
+
+# ============================================================================
+# MOBINET AI - PRODUCTION DEPLOYMENT (GITHUB CONTAINER REGISTRY)
+# ============================================================================
+# Purpose: Deploy với pre-built images từ GitHub Container Registry
+# Usage: docker-compose -f docker-compose.production.yml up -d
+# 
+# ⚠️ QUAN TRỌNG: Thay đổi 'phucngvinuni' thành username thực
+# ============================================================================
+
+services:
+  # ==================== VISION API SERVER ====================
+  vision-api:
+    image: ghcr.io/phucngvinuni/mobinet-vision-api:latest
+    container_name: vision_api_server
+    
+    ports:
+      - "${VISION_API_PORT:-8001}:8001"
+    
+    volumes:
+      # Mount model file (khách hàng cần có file này)
+      - ./fish_feeding_cnnlstm_best.keras:/app/fish_feeding_cnnlstm_best.keras:ro
+      
+      # Mount để lưu logs
+      - ./logs:/app/logs
+      
+      # Mount để lưu uploads
+      - ./uploads:/app/uploads
+      
+      # Mount status files
+      - ./live_behavior_status_tank1.json:/app/live_behavior_status_tank1.json
+      - ./live_behavior_status_tank2.json:/app/live_behavior_status_tank2.json
+    
+    env_file:
+      - .env
+    
+    environment:
+      - TF_FORCE_GPU_ALLOW_GROWTH=${TF_FORCE_GPU_ALLOW_GROWTH:-true}
+      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
+    
+    # GPU Configuration
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8001/health').raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+
+  # ==================== CAMERA AGENT TANK 1 ====================
+  cam-agent-tank1:
+    image: ghcr.io/phucngvinuni/mobinet-client:latest
+    container_name: cam_agent_tank1
+    
+    volumes:
+      - ./logs:/app/logs
+      - ./camagenttank1.py:/app/camagenttank1.py:ro
+      - ./live_behavior_status_tank1.json:/app/live_behavior_status_tank1.json
+    
+    env_file:
+      - .env
+    
+    environment:
+      - TANK_ID=${TANK1_ID:-tank1}
+      - API_URL=http://${VISION_API_HOST:-vision-api}:${VISION_API_PORT:-8001}/predict_behavior
+      - RTSP_URL=${TANK1_RTSP_URL}
+      - FPS_TO_CAPTURE=${FPS_TO_CAPTURE:-5}
+      - CLIP_DURATION=${CLIP_DURATION:-2}
+    
+    depends_on:
+      vision-api:
+        condition: service_healthy
+    
+    command: python camagenttank1.py
+    restart: unless-stopped
+
+
+  # ==================== CAMERA AGENT TANK 2 ====================
+  cam-agent-tank2:
+    image: ghcr.io/phucngvinuni/mobinet-client:latest
+    container_name: cam_agent_tank2
+    
+    volumes:
+      - ./logs:/app/logs
+      - ./camagenttank2.py:/app/camagenttank2.py:ro
+      - ./live_behavior_status_tank2.json:/app/live_behavior_status_tank2.json
+    
+    env_file:
+      - .env
+    
+    environment:
+      - TANK_ID=${TANK2_ID:-tank2}
+      - API_URL=http://${VISION_API_HOST:-vision-api}:${VISION_API_PORT:-8001}/predict_behavior
+      - RTSP_URL=${TANK2_RTSP_URL}
+      - FPS_TO_CAPTURE=${FPS_TO_CAPTURE:-5}
+      - CLIP_DURATION=${CLIP_DURATION:-2}
+    
+    depends_on:
+      vision-api:
+        condition: service_healthy
+    
+    command: python camagenttank2.py
+    restart: unless-stopped
+
+
+  # ==================== HTTP SENDER ====================
+  http-sender:
+    image: ghcr.io/phucngvinuni/mobinet-client:latest
+    container_name: http_sender
+    
+    volumes:
+      - ./logs:/app/logs
+      - ./sendhttp.py:/app/sendhttp.py:ro
+      - ./live_behavior_status_tank1.json:/app/live_behavior_status_tank1.json:ro
+      - ./live_behavior_status_tank2.json:/app/live_behavior_status_tank2.json:ro
+    
+    env_file:
+      - .env
+    
+    environment:
+      - THINGSBOARD_HOST=${THINGSBOARD_HOST:-demo.thingsboard.io}
+      - THINGSBOARD_PORT=${THINGSBOARD_PORT:-443}
+      - THINGSBOARD_PROTOCOL=${THINGSBOARD_PROTOCOL:-https}
+      - DEVICE_TOKEN_TANK1=${DEVICE_TOKEN_TANK1}
+      - DEVICE_TOKEN_TANK2=${DEVICE_TOKEN_TANK2}
+      - SEND_INTERVAL=${SEND_INTERVAL:-10}
+    
+    command: python sendhttp.py
+    restart: unless-stopped
+
+
+# ==================== NETWORKS ====================
+networks:
+  default:
+    name: mobinet_network
